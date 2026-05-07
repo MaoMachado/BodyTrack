@@ -2,7 +2,7 @@
   "name": "bodytrack",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/electron/main.js",
+  "main": "dist/electron/electron/main.js",
   "scripts": {
     "dev:react": "vite",
     "dev:electron": "tsc -p tsconfig.electron.json && electronmon .",
@@ -34,8 +34,10 @@
     "wait-on": "^9.0.5"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.2.4",
     "pg": "^8.20.0",
     "react": "^19.2.5",
-    "react-dom": "^19.2.5"
+    "react-dom": "^19.2.5",
+    "tailwindcss": "^4.2.4"
   }
 }

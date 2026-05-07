@@ -1,9 +1,7 @@
-function App(){
-  return(
-    <div>
-      <h1>BodyTrack funcionando!</h1>
-    </div>
-  )
+import Register from "./pages/Register";
+
+function App() {
+  return <Register />;
 }
 
-export default App
+export default App;

@@ -10,5 +10,5 @@
     "outDir": "dist"
   },
 
-  "include": ["electron/**/*", "src/**/*", "shared/**/*"]
+  "include": ["electron/**/*", "src/**/*"]
 }
