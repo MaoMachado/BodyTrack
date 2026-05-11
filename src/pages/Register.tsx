@@ -4,7 +4,12 @@ import StepPersonal from "../components/StepPersonal";
 import StepPhoto from "../components/StepPhoto";
 import StepMetrics from "../components/StepMetrics";
 
-export default function Register() {
+interface Props {
+  onSaved: () => void;
+  onBack: () => void;
+}
+
+export default function Register({ onBack, onSaved }: Props) {
   const [step, setStep] = useState(1);
 
   const [userData, setUserData] = useState<UserForm>({
@@ -33,12 +38,9 @@ export default function Register() {
 
   async function handleSave() {
     try {
-      console.log("📤 Enviando userData:", userData);
-      console.log("📤 Enviando metricsData:", metricsData);
       const result = await window.electronAPI.createUser(userData, metricsData);
-
-      console.log("✅ Resultado:", result)
       alert("Usuario registrado");
+      onSaved();
     } catch (error) {
       console.error("Error guardando: ", error);
     }
@@ -46,6 +48,12 @@ export default function Register() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-6">
+      <button
+        onClick={onBack}
+        className="text-gray-400 hover:text-white text-sm mb-6 block"
+      >
+        ← Volver al historial
+      </button>
       <div className="w-full max-w-lg">
         {/* Indicador de pasos */}
         <div className="flex items-center justify-center gap-3 mb-8">
