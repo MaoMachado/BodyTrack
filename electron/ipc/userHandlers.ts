@@ -16,7 +16,8 @@ export function registerUserHandlers() {
       WHERE u.id = $1
       ORDER BY br.fecha_medicion DESC
       LIMIT 1
-      `[userId],
+      `,
+      [userId],
     );
     return result.rows[0] ?? null;
   });

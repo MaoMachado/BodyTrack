@@ -9,7 +9,7 @@ declare global {
         metricsData: unknown,
       ) => Promise<{ success: boolean; userId: number }>;
       getUser: (userId: number) => Promise<any>;
-      getAllUsers: () => Promise<any[]>;
+      getAllUser: () => Promise<any[]>;
       getRecords: (userId: number) => Promise<any[]>;
       addRecord: (
         userId: Number,

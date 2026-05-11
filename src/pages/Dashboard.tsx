@@ -6,9 +6,10 @@ import NewMeasurement from "../components/NewMeasurement";
 interface Props {
   userId: number;
   onBack: () => void;
+  onHistory: (records: any[]) => void;
 }
 
-export default function Dashboard({ userId, onBack }: Props) {
+export default function Dashboard({ userId, onBack, onHistory }: Props) {
   const [user, setUser] = useState<any>(null);
   const [records, setRecords] = useState<any[]>([]);
   const [showNewMeasurement, setShowNewMeasurement] = useState(false);
@@ -55,9 +56,9 @@ export default function Dashboard({ userId, onBack }: Props) {
         <div className="flex items-center gap-4">
           <button
             onClick={onBack}
-            className="text-gray-400 hover:text-white text-sm mr-2"
+            className="text-gray-400 hover:text-white text-2xl mr-2 cursor-pointer"
           >
-            ←
+            ⬅️
           </button>
           <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-800 border-2 border-violet-600">
             {user.foto_path ? (

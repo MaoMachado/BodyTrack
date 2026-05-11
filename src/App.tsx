@@ -25,13 +25,6 @@ function App() {
     setPage("compare");
   }
 
-  async function handleOpenHistory() {
-    if (!selectedUserId) return;
-    const result = await window.electronAPI.getRecords(selectedUserId);
-    setRecords(result);
-    setPage("history");
-  }
-
   return (
     <>
       {page === "list" && (
@@ -46,11 +39,14 @@ function App() {
           onSaved={() => setPage("list")}
         />
       )}
-      {page === "dashboard" && (
+      {page === "dashboard" && selectedUserId !== null && (
         <Dashboard
           userId={selectedUserId}
           onBack={() => setPage("list")}
-          onHistory={handleOpenHistory}
+          onHistory={(records) => {
+            setRecords(records);
+            setPage("history");
+          }}
         />
       )}
       {page === "history" && (

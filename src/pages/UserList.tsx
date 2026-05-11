@@ -11,7 +11,7 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
 
   useEffect(() => {
     async function loadUser() {
-      const data = await window.electronAPI.getAllUsers();
+      const data = await window.electronAPI.getAllUser();
       setUsers(data);
       setLoading(false);
     }
