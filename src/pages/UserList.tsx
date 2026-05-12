@@ -5,19 +5,58 @@ interface Props {
   onNewUser: () => void;
 }
 
+function calcularEdad(fechaNacimiento: string): number {
+  const hoy = new Date();
+  const nacimiento = new Date(fechaNacimiento);
+  let edad = hoy.getFullYear() - nacimiento.getFullYear();
+  const mes = hoy.getMonth() - nacimiento.getMonth();
+  if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
+    edad--;
+  }
+
+  return edad;
+}
+
 export default function UserList({ onSelectUser, onNewUser }: Props) {
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  //Cargar usuarios
   useEffect(() => {
     async function loadUser() {
       const data = await window.electronAPI.getAllUser();
       setUsers(data);
       setLoading(false);
     }
-
     loadUser();
-  });
+  }, []);
+
+  //Escuchar confirmacion de eliminacion
+  useEffect(() => {
+    window.electronAPI.onConfirmDelete(async (userId: number) => {
+      try {
+        const confirma = confirm("¿Seguro que quieres eliminar este usuario")
+        if (!confirma) return;
+
+        await window.electronAPI.deleteUser(userId);
+
+        const data = await window.electronAPI.getAllUser();
+        setUsers(data);
+      } catch (err) {
+        console.error("Error al eliminar usuario", err)
+        await window.electronAPI.sendNotification(
+          "Error",
+          "No se pudo eliminar el usuario"
+        )
+      }
+    })
+  })
+
+  //Click derecho
+  async function handleContextMenu(e: React.MouseEvent, userId: number) {
+    e.preventDefault();
+    await window.electronAPI.showContextMenu(userId);
+  }
 
   if (loading)
     return (
@@ -27,9 +66,9 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
     );
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
+    <section className="min-h-screen bg-gray-950 text-white p-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <header className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold">BodyTrack</h1>
           <p className="text-sm text-gray-400">Selecciona un perfil</p>
@@ -40,11 +79,11 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
         >
           + Nuevo usuario
         </button>
-      </div>
+      </header>
 
       {/* Lista vacía */}
       {users.length === 0 && (
-        <div className="flex flex-col items-center justify-center mt-20 gap-4">
+        <article className="flex flex-col items-center justify-center mt-20 gap-4">
           <p className="text-5xl">👤</p>
           <p className="text-gray-400">No hay perfiles registrados</p>
           <button
@@ -53,19 +92,20 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
           >
             Crear primer perfil
           </button>
-        </div>
+        </article>
       )}
 
       {/* Lista de usuarios */}
-      <div className="space-y-3">
+      <section className="space-y-3">
         {users.map((user) => (
           <div
             key={user.id}
             onClick={() => onSelectUser(user.id)}
+            onContextMenu={(e) => handleContextMenu(e, user.id)}
             className="bg-gray-900 hover:bg-gray-800 rounded-2xl p-4 cursor-pointer border border-gray-800 hover:border-violet-700 transition-all flex items-center gap-4"
           >
             {/* Foto */}
-            <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-700 border-2 border-gray-600 flex-shrink-0">
+            <article className="w-14 h-14 rounded-full overflow-hidden bg-gray-700 border-2 border-gray-600 flex-shrink-0">
               {user.foto_path ? (
                 <img
                   src={`file://${user.foto_path}`}
@@ -77,10 +117,10 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
                   👤
                 </div>
               )}
-            </div>
+            </article>
 
             {/* Info */}
-            <div className="flex-grow min-w-0">
+            <article className="flex-grow min-w-0">
               <div className="flex items-center justify-between mb-1">
                 <p className="font-semibold">
                   {user.nombre} {user.apellido}
@@ -130,24 +170,12 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
                   {new Date(user.fecha_medicion).toLocaleDateString("es-CO")}
                 </p>
               )}
-            </div>
+            </article>
 
             <span className="text-gray-600 text-lg flex-shrink-0">›</span>
           </div>
         ))}
-      </div>
-    </div>
+      </section>
+    </section>
   );
-}
-
-function calcularEdad(fechaNacimiento: string): number {
-  const hoy = new Date();
-  const nacimiento = new Date(fechaNacimiento);
-  let edad = hoy.getFullYear() - nacimiento.getFullYear();
-  const mes = hoy.getMonth() - nacimiento.getMonth();
-  if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
-    edad--;
-  }
-
-  return edad;
 }

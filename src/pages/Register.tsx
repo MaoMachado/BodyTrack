@@ -38,36 +38,30 @@ export default function Register({ onBack, onSaved }: Props) {
 
   async function handleSave() {
     try {
-      const result = await window.electronAPI.createUser(userData, metricsData);
+      await window.electronAPI.createUser(userData, metricsData);
       alert("Usuario registrado");
       onSaved();
     } catch (error) {
       console.error("Error guardando: ", error);
+      alert("Error al registrar usuario");
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-6">
-      <button
-        onClick={onBack}
-        className="text-gray-400 hover:text-white text-sm mb-6 block"
-      >
-        ← Volver al historial
-      </button>
+    <section className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-6">
       <div className="w-full max-w-lg">
         {/* Indicador de pasos */}
-        <div className="flex items-center justify-center gap-3 mb-8">
+        <span className="flex items-center justify-center gap-3 mb-8">
           {[1, 2, 3].map((n) => (
             <div key={n} className="flex items-center gap-3">
               <div
                 className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm
-                ${
-                  step === n
+                ${step === n
                     ? "bg-violet-600 text-white"
                     : step > n
                       ? "bg-green-500 text-white"
                       : "bg-gray-800 text-gray-500"
-                }`}
+                  }`}
               >
                 {step > n ? "✓" : n}
               </div>
@@ -78,7 +72,11 @@ export default function Register({ onBack, onSaved }: Props) {
               )}
             </div>
           ))}
-        </div>
+        </span>
+
+        <button onClick={() => onBack()} className="cursor-pointer mb-2">
+          ⬅️ Volver
+        </button>
 
         {/* Renderiza el paso actual */}
         {step === 1 && (
@@ -105,6 +103,6 @@ export default function Register({ onBack, onSaved }: Props) {
           />
         )}
       </div>
-    </div>
+    </section>
   );
 }

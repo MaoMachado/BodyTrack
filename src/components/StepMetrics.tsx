@@ -28,12 +28,12 @@ export default function StepMetrics({ data, onChange, onBack, onSave }: Props) {
   }
 
   return (
-    <div className="bg-gray-900 rounded-2xl p-8">
-      <h2 className="text-2xl font-bold mb-2">Medidas corporales</h2>
+    <section className="bg-gray-900 rounded-2xl p-8">
+      <h2 className="text-2xl font-bold mb-2">Medidas corporal es</h2>
       <p className="text-gray-400 text-sm mb-6">Paso 3 de 3</p>
 
       {/* Recorremos el array FIELDS y creamos un input por cada uno */}
-      <div className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
+      <article className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
         {FIELDS.map(({ key, label, unit }) => (
           <div key={key}>
             <label className="text-xs text-gray-400 mb-1 block">
@@ -49,7 +49,7 @@ export default function StepMetrics({ data, onChange, onBack, onSave }: Props) {
             />
           </div>
         ))}
-      </div>
+      </article>
 
       <div className="flex gap-3 mt-6">
         <button
@@ -65,6 +65,6 @@ export default function StepMetrics({ data, onChange, onBack, onSave }: Props) {
           Guardar ✓
         </button>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,12 +1,14 @@
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import MetricCard from "../components/MetricCard";
 import WeightChart from "../components/WeightChart";
 import NewMeasurement from "../components/NewMeasurement";
+import BackupButton from "../components/BackupButton";
+import EditProfile from "./EditProfile";
 
 interface Props {
   userId: number;
   onBack: () => void;
-  onHistory: (records: any[]) => void;
+  onHistory: (records: any[], userName: string) => void;
 }
 
 export default function Dashboard({ userId, onBack, onHistory }: Props) {
@@ -14,6 +16,11 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
   const [records, setRecords] = useState<any[]>([]);
   const [showNewMeasurement, setShowNewMeasurement] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [reminder, setReminder] = useState<{
+    necesita: boolean;
+    dias: number;
+  } | null>(null);
+  const [showEditProfile, setShowEditProfile] = useState(false);
 
   async function loadData() {
     const userData = await window.electronAPI.getUser(userId);
@@ -21,6 +28,16 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
       setUser(userData);
       const userRecords = await window.electronAPI.getRecords(userId);
       setRecords(userRecords);
+
+      const reminderData = await window.electronAPI.checkReminder(userId);
+      setReminder(reminderData);
+
+      if (reminderData.necesita) {
+        await window.electronAPI.sendNotification(
+          "⏰ BodyTrack",
+          `${userData.nombre}, han pasado ${reminderData.dias} desde la ultima medición.`,
+        );
+      }
     }
     setLoading(false);
   }
@@ -35,25 +52,54 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
     await loadData();
   }
 
+  async function handleHistory() {
+    const result = await window.electronAPI.getRecords(userId)
+    onHistory(result, `${user.nombre} ${user.apellido}`)
+  }
+
   if (loading) {
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+    <span className="min-h-screen bg-gray-950 flex items-center justify-center">
       <p className="text-gray-400">Cargando...</p>
-    </div>;
+    </span>;
   }
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+      <span className="min-h-screen bg-gray-950 flex items-center justify-center">
         <p className="text-gray-400">No hay usuario registrado</p>
-      </div>
+      </span>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
+    <section className="min-h-screen bg-gray-950 text-white p-6">
+      {/* Banner recordatorio */}
+      {reminder?.necesita && (
+        <span className="bg-amber-950 border border-amber-700 rounded-xl px-4 py-3 mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-xl">⏰</span>
+            <div>
+              <p className="text-sm font-semibold text-amber-300">
+                Es hora de medirte
+              </p>
+              <p className="text-xs text-amber-500">
+                Han pasado <strong>{reminder.dias} días</strong> desde tu última
+                medición
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowNewMeasurement(true)}
+            className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3 py-2 rounded-lg flex-shrink-0"
+          >
+            Medir ahora
+          </button>
+        </span>
+      )}
+
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
+      <header className="flex items-center justify-between mb-6">
+        <article className="flex items-center gap-4">
           <button
             onClick={onBack}
             className="text-gray-400 hover:text-white text-2xl mr-2 cursor-pointer"
@@ -81,14 +127,29 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
               {user.altura_cm} cm · {user.genero}
             </p>
           </div>
-        </div>
-        <button
-          onClick={() => setShowNewMeasurement(true)}
-          className="bg-violet-600 hover:bg-violet-700 text-white text-sm px-4 py-2 rounded-xl"
-        >
-          + Nueva medición
-        </button>
-      </div>
+        </article>
+        <article className="flex gap-2">
+          <BackupButton />
+          <button
+            onClick={() => setShowEditProfile(true)}
+            className="bg-gray-800 hover:bg-gray-700 text-white text-sm px-4 py-2 rounded-xl"
+          >
+            ✏️ Editar perfil
+          </button>
+          <button
+            onClick={() => onHistory(records, `${user.nombre} ${user.apellido}`)}
+            className="bg-gray-800 hover:bg-gray-700 text-white text-sm px-4 py-2 rounded-xl"
+          >
+            Historial
+          </button>
+          <button
+            onClick={() => setShowNewMeasurement(true)}
+            className="bg-violet-600 hover:bg-violet-700 text-white text-sm px-4 py-2 rounded-xl"
+          >
+            + Nueva medición
+          </button>
+        </article>
+      </header>
 
       <p className="text-xs text-gray-500 mb-4">
         Última medición:{" "}
@@ -96,7 +157,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
       </p>
 
       {/* Grid de métricas */}
-      <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-4">
         <MetricCard label="Peso" value={user.peso_kg} unit="kg" color="amber" />
         <MetricCard label="IMC" value={user.imc} color="amber" />
         <MetricCard
@@ -158,7 +219,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
           unit="kg"
           color="green"
         />
-      </div>
+      </section>
 
       <WeightChart records={records} />
 
@@ -170,6 +231,19 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
           onCancel={() => setShowNewMeasurement(false)}
         />
       )}
-    </div>
+
+      {showEditProfile && (
+        <EditProfile
+          userId={userId}
+          onSave={async () => {
+            setShowEditProfile(false)
+            setLoading(true)
+            await loadData()
+          }}
+
+          onCancel={() => setShowEditProfile(false)}
+        />
+      )}
+    </section>
   );
 }

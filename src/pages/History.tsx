@@ -32,8 +32,8 @@ export default function History({ records, onCompare, onBack }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
-      <div className="flex items-center justify-between mb-6">
+    <section className="min-h-screen bg-gray-950 text-white p-6">
+      <header className="flex items-center justify-between mb-6">
         <button
           onClick={onBack}
           className="text-gray-400 hover:text-white text-sm"
@@ -48,13 +48,13 @@ export default function History({ records, onCompare, onBack }: Props) {
         >
           Comparar ({selected.length}/2)
         </button>
-      </div>
+      </header>
 
       <p className="text-xs text-gray-500 mb-4">
         Selecciona 2 mediciones para comparar
       </p>
 
-      <div className="space-y-3">
+      <article className="space-y-3">
         {records.map((record, index) => {
           const isSelected = selected.find((r) => r.id === record.id);
           const isLatest = index === records.length - 1;
@@ -64,10 +64,9 @@ export default function History({ records, onCompare, onBack }: Props) {
               key={record.id}
               onClick={() => toggleSelect(record)}
               className={`rounded-xl p-4 cursor-pointer border transition-all
-                ${
-                  isSelected
-                    ? "border-violet-500 bg-violet-950"
-                    : "border-gray-800 bg-gray-900 hover:border-gray-600"
+                ${isSelected
+                  ? "border-violet-500 bg-violet-950"
+                  : "border-gray-800 bg-gray-900 hover:border-gray-600"
                 }`}
             >
               <div className="flex items-center justify-between mb-2">
@@ -121,7 +120,7 @@ export default function History({ records, onCompare, onBack }: Props) {
             </div>
           );
         })}
-      </div>
-    </div>
+      </article>
+    </section>
   );
 }

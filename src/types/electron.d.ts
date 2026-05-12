@@ -1,4 +1,4 @@
-export {};
+export { };
 
 declare global {
   interface Window {
@@ -15,6 +15,20 @@ declare global {
         userId: Number,
         metricsData: unknown,
       ) => Promise<{ success: boolean }>;
+      checkReminder: (
+        userId: number,
+      ) => Promise<{ necesita: boolean; dias: number }>;
+      sendNotification: (titulo: string, mensaje: string) => Promise<void>;
+
+      backupDb: (savePath: string) => Promise<{ success: boolean }>;
+      selectSavePath: () => Promise<string | null>;
+
+      updateUser: (userId: number, userData: unknown) => Promise<{ success: boolean }>
+
+      deleteUser: (userId: number) => Promise<{ success: boolean }>
+
+      showContextMenu: (userId: number) => Promise<void>
+      onConfirmDelete: (callback: (userId: number) => void) => void
     };
   }
 }

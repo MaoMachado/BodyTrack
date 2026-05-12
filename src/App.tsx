@@ -11,7 +11,7 @@ function App() {
   const [page, setPage] = useState<Page>("list");
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [records, setRecords] = useState<any[]>([]);
-  const [compareData, setCompareData] = useState<{ a: any; b: any } | null>(
+  const [compareData, setCompareData] = useState<{ a: any; b: any, userName: string } | null>(
     null,
   );
 
@@ -21,8 +21,13 @@ function App() {
   }
 
   function handleCompare(recordA: any, recordB: any) {
-    setCompareData({ a: recordA, b: recordB });
-    setPage("compare");
+    setCompareData(prev => ({
+      a: recordA,
+      b: recordB,
+      userName: prev?.userName || ''
+    }))
+
+    setPage('compare')
   }
 
   return (
@@ -35,7 +40,7 @@ function App() {
       )}
       {page === "register" && (
         <Register
-          onBack={() => setPage("dashboard")}
+          onBack={() => setPage("list")}
           onSaved={() => setPage("list")}
         />
       )}
@@ -43,8 +48,9 @@ function App() {
         <Dashboard
           userId={selectedUserId}
           onBack={() => setPage("list")}
-          onHistory={(records) => {
+          onHistory={(records, userName) => {
             setRecords(records);
+            setCompareData(prev => ({ ...prev!, userName }))
             setPage("history");
           }}
         />
@@ -60,6 +66,7 @@ function App() {
         <Compare
           recordA={compareData.a}
           recordB={compareData.b}
+          userName={compareData.userName}
           onBack={() => setPage("dashboard")}
         />
       )}

@@ -57,9 +57,9 @@ export default function NewMeasurement({ userId, onSaved, onCancel }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <section className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
       <div className="bg-gray-900 rounded-2xl p-6 w-full max-w-md">
-        <div className="flex items-center justify-between mb-4">
+        <header className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold">Nueva medición</h2>
           <button
             onClick={onCancel}
@@ -67,7 +67,7 @@ export default function NewMeasurement({ userId, onSaved, onCancel }: Props) {
           >
             ✕
           </button>
-        </div>
+        </header>
 
         <p className="text-xs text-gray-500 mb-4">
           {new Date().toLocaleDateString("es-CO", {
@@ -78,7 +78,7 @@ export default function NewMeasurement({ userId, onSaved, onCancel }: Props) {
           })}
         </p>
 
-        <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+        <article className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
           {FIELDS.map(({ key, label, unit }) => (
             <div key={key}>
               <label className="text-xs text-gray-400 mb-1 block">
@@ -95,7 +95,7 @@ export default function NewMeasurement({ userId, onSaved, onCancel }: Props) {
               />
             </div>
           ))}
-        </div>
+        </article>
 
         <div className="flex gap-3 mt-5">
           <button
@@ -113,6 +113,6 @@ export default function NewMeasurement({ userId, onSaved, onCancel }: Props) {
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

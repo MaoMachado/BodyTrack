@@ -16,16 +16,16 @@ export default function WeightChart({ records }: Props) {
 
   if (data.length < 2) {
     return (
-      <div className="bg-gray-900 rounded-xl p-4 flex items-center justify-center h-40">
+      <article className="bg-gray-900 rounded-xl p-4 flex items-center justify-center h-40">
         <p className="text-gray-500 text-sm">
           Necesitas al menos 2 mediciones para ver la gráfica
         </p>
-      </div>
+      </article>
     );
   }
 
   return (
-    <div className="bg-gray-900 rounded-xl p-4">
+    <section className="bg-gray-900 rounded-xl p-4">
       <p className="text-sm font-medium text-white mb-4">Evolución del peso</p>
       <ResponsiveContainer width="100%" height={180}>
         <LineChart data={data}>
@@ -52,6 +52,6 @@ export default function WeightChart({ records }: Props) {
           />
         </LineChart>
       </ResponsiveContainer>
-    </div>
+    </section>
   );
 }

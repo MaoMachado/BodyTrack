@@ -16,13 +16,13 @@ export default function StepPhoto({ data, onChange, onNext, onBack }: Props) {
   }
 
   return (
-    <div className="bg-gray-900 rounded-2xl p-8">
+    <section className="bg-gray-900 rounded-2xl p-8">
       <h2 className="text-2xl font-bold mb-2">Foto de perfil</h2>
       <p className="text-gray-400 text-sm mb-6">Paso 2 de 3 — opcional</p>
 
-      <div className="flex flex-col items-center gap-6">
+      <article className="flex flex-col items-center gap-6">
         {/* Preview de la foto */}
-        <div className="w-36 h-36 rounded-full bg-gray-800 flex items-center justify-center overflow-hidden border-2 border-gray-700">
+        <figure className="w-36 h-36 rounded-full bg-gray-800 flex items-center justify-center overflow-hidden border-2 border-gray-700">
           {data.foto_path ? (
             // file:// le dice al navegador que cargue un archivo local
             <img
@@ -33,7 +33,7 @@ export default function StepPhoto({ data, onChange, onNext, onBack }: Props) {
           ) : (
             <span className="text-5xl">👤</span>
           )}
-        </div>
+        </figure>
 
         <button
           onClick={selectPhoto}
@@ -47,7 +47,7 @@ export default function StepPhoto({ data, onChange, onNext, onBack }: Props) {
             {data.foto_path}
           </p>
         )}
-      </div>
+      </article>
 
       <div className="flex gap-3 mt-8">
         <button
@@ -63,6 +63,6 @@ export default function StepPhoto({ data, onChange, onNext, onBack }: Props) {
           Siguiente →
         </button>
       </div>
-    </div>
+    </section>
   );
 }

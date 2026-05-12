@@ -1,19 +1,11 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow } from "electron";
 import path from "path";
 import { testConnection } from "./db/connection";
 import { runMigrations } from "./db/migrate";
 import { registerUserHandlers } from "./ipc/userHandlers";
+import { registerSystemHandlers } from "./ipc/systemHandlers";
 
 const isDev = !app.isPackaged;
-
-ipcMain.handle("ping", () => {
-  return "pong";
-});
-
-ipcMain.handle("db:testConnection", async () => {
-  await testConnection();
-  return "Connection tested";
-});
 
 //! Esta variable guarda la referencia a la ventana
 //! Es importante mantenerla fuera de la función para que no sea borrada por el GC
@@ -41,9 +33,12 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  app.setAppUserModelId("com.bodytrack.app");
+
   await testConnection();
   await runMigrations();
-  registerUserHandlers();
+  registerSystemHandlers();
+  registerUserHandlers(mainWindow!);
   createWindow();
 });
 

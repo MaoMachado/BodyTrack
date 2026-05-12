@@ -28,11 +28,11 @@ export default function StepPersonal({ data, onChange, onNext }: Props) {
   }
 
   return (
-    <div className="bg-gray-900 rounded-2xl p-8">
+    <section className="bg-gray-900 rounded-2xl p-8">
       <h2 className="text-2xl font-bold mb-2">Datos personales</h2>
       <p className="text-gray-400 text-sm mb-6">Paso 1 de 3</p>
 
-      <div className="space-y-4">
+      <article className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm text-gray-400 mb-1 block">Nombre</label>
@@ -93,7 +93,7 @@ export default function StepPersonal({ data, onChange, onNext }: Props) {
             placeholder="175"
           />
         </div>
-      </div>
+      </article>
 
       <button
         onClick={handleNext}
@@ -101,6 +101,6 @@ export default function StepPersonal({ data, onChange, onNext }: Props) {
       >
         Siguiente →
       </button>
-    </div>
+    </section>
   );
 }
