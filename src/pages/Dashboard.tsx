@@ -4,6 +4,7 @@ import WeightChart from "../components/WeightChart";
 import NewMeasurement from "../components/NewMeasurement";
 import BackupButton from "../components/BackupButton";
 import EditProfile from "./EditProfile";
+import MacrosPanel from "../components/MacrosPanel";
 
 interface Props {
   userId: number;
@@ -222,6 +223,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
       </section>
 
       <WeightChart records={records} />
+      <MacrosPanel user={user} record={user} />
 
       {/* Modal nueva medición */}
       {showNewMeasurement && (

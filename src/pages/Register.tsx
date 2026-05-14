@@ -19,6 +19,8 @@ export default function Register({ onBack, onSaved }: Props) {
     genero: "",
     altura_cm: 0,
     foto_path: "",
+    nivel_actividad: "",
+    objetivo: "",
   });
 
   const [metricsData, setMetricData] = useState<BodyMetricsForm>({
@@ -34,6 +36,9 @@ export default function Register({ onBack, onSaved }: Props) {
     masa_osea_kg: 0,
     proteina_pct: 0,
     tmb_kcal: 0,
+    cintura_cm: 0,
+    cadera_cm: 0,
+    cuello_cm: 0,
   });
 
   async function handleSave() {
@@ -56,12 +61,13 @@ export default function Register({ onBack, onSaved }: Props) {
             <div key={n} className="flex items-center gap-3">
               <div
                 className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm
-                ${step === n
+                ${
+                  step === n
                     ? "bg-violet-600 text-white"
                     : step > n
                       ? "bg-green-500 text-white"
                       : "bg-gray-800 text-gray-500"
-                  }`}
+                }`}
               >
                 {step > n ? "✓" : n}
               </div>

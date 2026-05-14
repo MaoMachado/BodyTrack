@@ -5,6 +5,8 @@ export interface UserForm {
   genero: string;
   altura_cm: number;
   foto_path: string;
+  nivel_actividad: string;
+  objetivo: string
 }
 
 export interface BodyMetricsForm {
@@ -20,4 +22,7 @@ export interface BodyMetricsForm {
   masa_osea_kg: number;
   proteina_pct: number;
   tmb_kcal: number;
+  cintura_cm: number;
+  cadera_cm: number;
+  cuello_cm: number
 }

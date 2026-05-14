@@ -20,6 +20,9 @@ const FIELDS: { key: keyof BodyMetricsForm; label: string; unit: string }[] = [
   { key: "masa_osea_kg", label: "Masa ósea", unit: "kg" },
   { key: "proteina_pct", label: "Proteína", unit: "%" },
   { key: "tmb_kcal", label: "Tasa Metabólica Basal", unit: "kcal" },
+  { key: "cintura_cm", label: "Cintura", unit: "cm" },
+  { key: "cadera_cm", label: "Cadera", unit: "cm" },
+  { key: "cuello_cm", label: "Cuello", unit: "cm" },
 ];
 
 export default function StepMetrics({ data, onChange, onBack, onSave }: Props) {

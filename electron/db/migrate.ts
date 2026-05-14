@@ -4,14 +4,19 @@ import { app } from "electron";
 import pool from "./connection";
 
 export async function runMigrations(): Promise<void> {
-  try {
-    const sqlPath = path.join(app.getAppPath(), "migrations", "001_init.sql");
-    console.log("Buscando SQL en:", sqlPath); // para verificar la ruta
+  const migraciones = [
+    '001_init.sql',
+    '002_macros.sql'
+  ]
 
-    const sql = fs.readFileSync(sqlPath, "utf-8");
-    await pool.query(sql);
-    console.log("✅ Migraciones ejecutadas correctamente");
-  } catch (error) {
-    console.error("❌ Error en migraciones:", error);
+  for (const archivo of migraciones) {
+    try {
+      const sqlPath = path.join(app.getAppPath(), "migrations", archivo);
+      const sql = fs.readFileSync(sqlPath, "utf-8");
+      await pool.query(sql);
+      console.log(`✅ Migración ${archivo} ejecutada`);
+    } catch (error) {
+      console.error(`❌ Error en migración ${archivo}:`, error)
+    }
   }
 }

@@ -37,7 +37,7 @@ export function exportComparePdf(recordA: any, recordB: any, userName: string) {
   doc.setFontSize(10)
   doc.setFont('helvetica', 'normal')
   doc.setTextColor(...GRAY)
-  doc.text(`${fechaA}  →  ${fechaB}`, 14, 56)
+  doc.text(`${fechaA} -> ${fechaB}`, 14, 56)
 
   // --- Tabla de métricas ---
   const METRICS = [
@@ -95,7 +95,7 @@ export function exportComparePdf(recordA: any, recordB: any, userName: string) {
     } else {
       const diffColor = isMejora ? GREEN : RED
       doc.setTextColor(diffColor[0], diffColor[1], diffColor[2])
-      const arrow = diff > 0 ? '▲' : '▼'
+      const arrow = diff > 0 ? '+' : '-'
       doc.text(`${arrow} ${Math.abs(diff).toFixed(2)}${unit}`, 120, y + 5)
     }
 
@@ -129,9 +129,9 @@ export function exportComparePdf(recordA: any, recordB: any, userName: string) {
 
   doc.setFontSize(9)
   doc.setFont('helvetica', 'normal')
-  doc.text(`✓ ${mejoras} mejoras`, 16, y + 16)
-  doc.text(`✗ ${retrocesos} retrocesos`, 80, y + 16)
-  doc.text(`— ${iguales} sin cambio`, 144, y + 16)
+  doc.text(`+ ${mejoras} mejoras`, 16, y + 16)
+  doc.text(`- ${retrocesos} retrocesos`, 80, y + 16)
+  doc.text(`= ${iguales} sin cambio`, 144, y + 16)
 
   // --- Footer ---
   doc.setTextColor(...GRAY)

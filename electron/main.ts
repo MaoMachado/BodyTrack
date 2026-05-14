@@ -38,8 +38,8 @@ app.whenReady().then(async () => {
   await testConnection();
   await runMigrations();
   registerSystemHandlers();
-  registerUserHandlers(mainWindow!);
   createWindow();
+  registerUserHandlers(mainWindow!);
 });
 
 app.on("window-all-closed", () => {

@@ -1,6 +1,6 @@
 import { exec } from "child_process"
 import { promisify } from "util"
-import { BrowserWindow, dialog, ipcMain, ipcRenderer, Menu } from "electron";
+import { BrowserWindow, dialog, ipcMain, Menu } from "electron";
 import pool from "../db/connection";
 import { UserForm, BodyMetricsForm } from "../../shared/types";
 
@@ -20,8 +20,8 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
 
         // INSERT en users — el RETURNING id nos devuelve el id generado
         const userResult = await client.query(
-          `INSERT INTO users (nombre, apellido, fecha_nacimiento, genero, altura_cm, foto_path)
-          VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+          `INSERT INTO users (nombre, apellido, fecha_nacimiento, genero, altura_cm, foto_path, nivel_actividad, objetivo)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8 ) RETURNING id`,
           [
             userData.nombre,
             userData.apellido,
@@ -29,6 +29,8 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
             userData.genero,
             userData.altura_cm,
             userData.foto_path,
+            userData.nivel_actividad,
+            userData.objetivo,
           ],
         );
 
@@ -38,8 +40,8 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
           `INSERT INTO body_records
           (user_id, peso_kg, imc, grasa_corporal_pct, grasa_subcutanea_pct, grasa_visceral,
           musculo_esqueletico_pct, masa_muscular_kg, peso_sin_grasa_kg,
-          agua_corporal_pct, masa_osea_kg, proteina_pct, tmb_kcal)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+          agua_corporal_pct, masa_osea_kg, proteina_pct, tmb_kcal, cintura_cm, cadera_cm, cuello_cm)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13, $14, $15, $16)`,
           [
             userId,
             metricsData.peso_kg,
@@ -54,6 +56,9 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
             metricsData.masa_osea_kg,
             metricsData.proteina_pct,
             metricsData.tmb_kcal,
+            metricsData.cintura_cm,
+            metricsData.cadera_cm,
+            metricsData.cuello_cm,
           ],
         );
 
