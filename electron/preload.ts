@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   selectSavePath: () => ipcRenderer.invoke("select-save-path"),
 
   showContextMenu: (userId: number) => ipcRenderer.invoke("show-context-menu", userId),
-  onConfirmDelete: (callback: (userId: number) => void) => ipcRenderer.on("confirm-delete", (_e, userId) => callback(userId))
+  onConfirmDelete: (callback: (userId: number) => void) => ipcRenderer.on("confirm-delete", (_e, userId) => callback(userId)),
 
+  generateMealPlan: (userId: number, recordId: number) => ipcRenderer.invoke("generate-meal-plan", userId, recordId),
+  getMealPlan: (userId: number) => ipcRenderer.invoke("get-meal-plan", userId)
 });

@@ -20,6 +20,9 @@ const FIELDS: { key: keyof BodyMetricsForm; label: string; unit: string }[] = [
   { key: "masa_osea_kg", label: "Masa ósea", unit: "kg" },
   { key: "proteina_pct", label: "Proteína", unit: "%" },
   { key: "tmb_kcal", label: "TMB", unit: "kcal" },
+  { key: "cintura_cm", label: "Cintura", unit: "cm" },
+  { key: "cadera_cm", label: "Cadera", unit: "cm" },
+  { key: "cuello_cm", label: "Cuello", unit: "cm" },
 ];
 
 export default function NewMeasurement({ userId, onSaved, onCancel }: Props) {
@@ -36,8 +39,10 @@ export default function NewMeasurement({ userId, onSaved, onCancel }: Props) {
     masa_osea_kg: 0,
     proteina_pct: 0,
     tmb_kcal: 0,
+    cintura_cm: 0,
+    cadera_cm: 0,
+    cuello_cm: 0,
   });
-
   const [saving, setSaving] = useState(false);
 
   function update(field: keyof BodyMetricsForm, value: number) {

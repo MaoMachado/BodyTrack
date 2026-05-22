@@ -20,7 +20,7 @@ export default function Register({ onBack, onSaved }: Props) {
     altura_cm: 0,
     foto_path: "",
     nivel_actividad: "",
-    objetivo: "",
+    objetivo: "mantenimiento",
   });
 
   const [metricsData, setMetricData] = useState<BodyMetricsForm>({

@@ -1,9 +1,12 @@
 import { app, BrowserWindow } from "electron";
 import path from "path";
+import dotenv from 'dotenv'
 import { testConnection } from "./db/connection";
 import { runMigrations } from "./db/migrate";
 import { registerUserHandlers } from "./ipc/userHandlers";
 import { registerSystemHandlers } from "./ipc/systemHandlers";
+
+dotenv.config();
 
 const isDev = !app.isPackaged;
 

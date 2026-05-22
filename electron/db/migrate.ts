@@ -6,7 +6,8 @@ import pool from "./connection";
 export async function runMigrations(): Promise<void> {
   const migraciones = [
     '001_init.sql',
-    '002_macros.sql'
+    '002_macros.sql',
+    '003_meal_plan.sql'
   ]
 
   for (const archivo of migraciones) {

@@ -1,10 +1,17 @@
-import { exec } from "child_process"
-import { promisify } from "util"
 import { BrowserWindow, dialog, ipcMain, Menu } from "electron";
+import { exec } from "child_process";
+import { promisify } from "util";
 import pool from "../db/connection";
+import { generarPlanAlimentacion } from "../services/claudeService";
 import { UserForm, BodyMetricsForm } from "../../shared/types";
+import {
+  calcularEdad,
+  calcularMacros,
+  NIVELES_ACTIVIDAD,
+  OBJETIVOS,
+} from "../../shared/macros";
 
-const execAsync = promisify(exec)
+const execAsync = promisify(exec);
 
 export function registerUserHandlers(mainWindow: BrowserWindow) {
   // Crear usuario
@@ -75,28 +82,43 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
   );
 
   // Actualizar usuario
-  ipcMain.handle("update-user", async (_event, userId: number, userData: UserForm) => {
-    try {
-      await pool.query(`
+  ipcMain.handle(
+    "update-user",
+    async (_event, userId: number, userData: UserForm) => {
+      try {
+        await pool.query(
+          `
         UPDATE users SET
           nombre           = $1,
           apellido         = $2,
           fecha_nacimiento = $3,
           genero           = $4,
           altura_cm        = $5,
-          foto_path        = $6
-        WHERE id = $7
-      `, [
-        userData.nombre, userData.apellido, userData.fecha_nacimiento,
-        userData.genero, userData.altura_cm, userData.foto_path, userId
-      ])
+          foto_path        = $6,
+          nivel_actividad = $7,
+          objetivo        = $8
+        WHERE id = $9
+      `,
+          [
+            userData.nombre,
+            userData.apellido,
+            userData.fecha_nacimiento,
+            userData.genero,
+            userData.altura_cm,
+            userData.foto_path,
+            userData.nivel_actividad,
+            userData.objetivo,
+            userId,
+          ],
+        );
 
-      return { success: true }
-    } catch (error) {
-      console.error("❌ Error al actualizar usuario:", error)
-      throw error
-    }
-  });
+        return { success: true };
+      } catch (error) {
+        console.error("❌ Error al actualizar usuario:", error);
+        throw error;
+      }
+    },
+  );
 
   // Eliminar usuario
   ipcMain.handle("delete-user", async (_event, userId: number) => {
@@ -106,30 +128,39 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
       await client.query("BEGIN");
 
       //Obtener foto_path antes de eliminar usuario
-      const { rows } = await client.query("SELECT foto_path FROM users WHERE id = $1", [userId])
+      const { rows } = await client.query(
+        "SELECT foto_path FROM users WHERE id = $1",
+        [userId],
+      );
       const fotoPath = rows[0]?.foto_path;
 
-      const result = await client.query("DELETE FROM users WHERE id = $1", [userId])
+      const result = await client.query("DELETE FROM users WHERE id = $1", [
+        userId,
+      ]);
       if (result.rowCount === 0) {
-        throw new Error("Usuario no encontrado")
+        throw new Error("Usuario no encontrado");
       }
 
-      await client.query("COMMIT")
+      await client.query("COMMIT");
 
       if (fotoPath) {
         const fs = require("fs").promises;
-        await fs.unlink(fotoPath).catch((err: string) => console.warn("No se pudo eliminar la foto", err))
+        await fs
+          .unlink(fotoPath)
+          .catch((err: string) =>
+            console.warn("No se pudo eliminar la foto", err),
+          );
       }
 
-      return { success: true }
+      return { success: true };
     } catch (error) {
-      await client.query("ROLLBACK")
-      console.error("Error al eliminar usuario", error)
-      throw error
+      await client.query("ROLLBACK");
+      console.error("Error al eliminar usuario", error);
+      throw error;
     } finally {
-      client.release()
+      client.release();
     }
-  })
+  });
 
   // Traer el usuario con su ultima medición
   ipcMain.handle("get-user", async (_event, userId: number) => {
@@ -200,14 +231,14 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
   //Nueva medición
   ipcMain.handle(
     "add-record",
-    async (_event, userId: Number, metricsData: BodyMetricsForm) => {
+    async (_event, userId: number, metricsData: BodyMetricsForm) => {
       try {
         const result = await pool.query(
           `INSERT INTO body_records
           (user_id, peso_kg, imc, grasa_corporal_pct, grasa_subcutanea_pct, grasa_visceral,
-          musculo_esqueletico_pct, masa_muscular_kg, peso_sin_grasa_kg,
-          agua_corporal_pct, masa_osea_kg, proteina_pct, tmb_kcal)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+          musculo_esqueletico_pct, masa_muscular_kg, peso_sin_grasa_kg, agua_corporal_pct,
+          masa_osea_kg, proteina_pct, tmb_kcal, cintura_cm, cadera_cm, cuello_cm)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
           RETURNING id`,
           [
             userId,
@@ -223,11 +254,16 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
             metricsData.masa_osea_kg,
             metricsData.proteina_pct,
             metricsData.tmb_kcal,
+            metricsData.cintura_cm,
+            metricsData.cadera_cm,
+            metricsData.cuello_cm,
           ],
         );
 
-        console.log("✅ Nueva medición guardada, id:", result.rows[0].id);
-        return { success: true };
+        const recordId = result.rows[0].id;
+        console.log("✅ Nueva medición guardada, generando plan...");
+
+        return { success: true, recordId };
       } catch (error) {
         console.error("❌ Error guardando medición:", error);
         throw error;
@@ -277,11 +313,11 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
   // Backup
   ipcMain.handle("backup-db", async (_event, savePath: string) => {
     try {
-      const comando = `pg_dump -U postgres -d bodytrack_db -f "${savePath}"`
+      const comando = `pg_dump -U postgres -d bodytrack_db -f "${savePath}"`;
 
       await execAsync(comando, {
-        env: { ...process.env, PGPASSWORD: "828591" }
-      })
+        env: { ...process.env, PGPASSWORD: "828591" },
+      });
 
       console.log("✅ Backup creado en:", savePath);
       return { success: true };
@@ -289,7 +325,7 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
       console.error("❌ Error creando backup:", error);
       throw error;
     }
-  })
+  });
 
   // Mostrar cuadro para guardar
   ipcMain.handle("select-save-path", async () => {
@@ -298,27 +334,116 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
       defaultPath: `bodytrack_backup_${new Date().toISOString().split("T")[0]}.sql`,
       filters: [
         { name: "SQL", extensions: ["sql"] },
-        { name: "Todos los archivos", extensions: ["*"] }
-      ]
-    })
+        { name: "Todos los archivos", extensions: ["*"] },
+      ],
+    });
 
-    if (result.canceled) return null
-    return result.filePath
-  })
+    if (result.canceled) return null;
+    return result.filePath;
+  });
 
   //Menú contextual
-  ipcMain.handle('show-context-menu', (_event, userId: number) => {
+  ipcMain.handle("show-context-menu", (_event, userId: number) => {
     const menu = Menu.buildFromTemplate([
       {
-        label: '🗑️ Eliminar usuario',
+        label: "🗑️ Eliminar usuario",
         click: () => {
-          mainWindow.webContents.send('confirm-delete', userId)
-        }
+          mainWindow.webContents.send("confirm-delete", userId);
+        },
       },
-      { type: 'separator' as const },
-      { role: 'copy' as const },
-      { role: 'paste' as const }
-    ])
-    menu.popup()
-  })
+      { type: "separator" as const },
+      { role: "copy" as const },
+      { role: "paste" as const },
+    ]);
+    menu.popup();
+  });
+
+  // Generar y guardar plan de alimentación
+  ipcMain.handle(
+    "generate-meal-plan",
+    async (_event, userId: number, recordId: number) => {
+      try {
+        // Traer datos del usuario y su ultima medición
+        const userResult = await pool.query(
+          `SELECT u.*, br.*
+        FROM users u
+        JOIN body_records br ON br.id = $2
+        WHERE u.id = $1`,
+          [userId, recordId],
+        );
+
+        const user = userResult.rows[0];
+        if (!user) throw new Error("Usuario no encontrado");
+
+        const edad = calcularEdad(user.fecha_nacimiento);
+        const nivel = (user.nivel_actividad?.trim() ||
+          "sedentario") as keyof typeof NIVELES_ACTIVIDAD;
+        const objetivo = (user.objetivo?.trim() ||
+          "mantenimiento") as keyof typeof OBJETIVOS;
+
+        console.log("objetivo normalizado:", objetivo);
+        console.log("nivel normalizado:", nivel);
+
+        const macros = calcularMacros({
+          // peso, altura, edad, genero, nivel, objetivo, cintura, cadera, cuello
+          peso_kg: user.peso_kg,
+          altura_cm: user.altura_cm,
+          edad,
+          genero: user.genero,
+          nivel_actividad: nivel,
+          objetivo,
+          cintura_cm: user.cintura_cm,
+          cadera_cm: user.cadera_cm,
+          cuello_cm: user.cuello_cm,
+        });
+
+        console.log("🤖 Generando plan con Claude ");
+
+        const plan = await generarPlanAlimentacion({
+          nombre: user.nombre,
+          genero: user.genero,
+          edad,
+          peso_kg: user.peso_kg,
+          altura_cm: user.altura_cm,
+          objetivo: user.objetivo,
+          macros,
+          nivel_actividad: user.nivel_actividad,
+        });
+
+        // Guardar en la db
+        await pool.query(
+          `INSERT INTO meal_plans (user_id, record_id, objetivo, plan_json)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT DO NOTHING`,
+          [userId, recordId, user.objetivo, JSON.stringify(plan)],
+        );
+
+        console.log("✅ Plan generado y guardado.");
+        return { success: true, plan };
+      } catch (error) {
+        console.error("❌ Error generando plan:", error);
+        throw error;
+      }
+    },
+  );
+
+  // Traer el plan guardado en la DB
+  ipcMain.handle("get-meal-plan", async (_event, userId: number) => {
+    const result = await pool.query(
+      `SELECT plan_json, objetivo, created_at
+      FROM meal_plans
+      WHERE user_id = $1
+      ORDER BY created_at DESC
+      LIMIT 1`,
+      [userId],
+    );
+
+    if (result.rows.length === 0) return null;
+
+    return {
+      plan: JSON.parse(result.rows[0].plan_json),
+      objetivo: result.rows[0].objetivo,
+      created_at: result.rows[0].created_at,
+    };
+  });
 }

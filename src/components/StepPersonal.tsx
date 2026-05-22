@@ -1,5 +1,5 @@
 import { UserForm } from "../../shared/types";
-import { NIVELES_ACTIVIDAD } from "../../shared/macros";
+import { NIVELES_ACTIVIDAD, OBJETIVOS } from "../../shared/macros";
 
 interface Props {
   data: UserForm;
@@ -21,7 +21,8 @@ export default function StepPersonal({ data, onChange, onNext }: Props) {
       !data.fecha_nacimiento ||
       !data.genero ||
       !data.altura_cm ||
-      !data.nivel_actividad
+      !data.nivel_actividad ||
+      !data.objetivo
     ) {
       alert("Por favor completa los datos");
       return;
@@ -121,6 +122,27 @@ export default function StepPersonal({ data, onChange, onNext }: Props) {
         </div>
       </article>
 
+      <div>
+        <label className="text-sm text-gray-400 mb-2 block">Objetivo</label>
+        <div className="space-y-2">
+          {Object.entries(OBJETIVOS).map(([key, val]) => (
+            <div
+              key={key}
+              onClick={() => update("objetivo", key)}
+              className={`rounded-lg px-4 py-3 cursor-pointer border transition-all flex items-center justify-between
+          ${
+            data.objetivo === key
+              ? "border-violet-500 bg-violet-950"
+              : "border-gray-700 bg-gray-800 hover:border-gray-600"
+          }`}
+            >
+              <span className="text-sm font-medium">{val.label}</span>
+              <span className="text-xs text-gray-400">{val.descripcion}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <button
         onClick={handleNext}
         className="w-full mt-6 bg-violet-600 hover:bg-violet-700 text-white font-semibold py-3 rounded-xl transition-colors"
@@ -130,4 +152,3 @@ export default function StepPersonal({ data, onChange, onNext }: Props) {
     </section>
   );
 }
-

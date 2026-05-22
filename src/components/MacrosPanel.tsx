@@ -52,6 +52,11 @@ export default function MacrosPanel({ user, record }: Props) {
     <section className="mt-6">
       <header className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold text-white">Plan nutricional</h2>
+        <span className="text-sm font-semibold text-white">
+          Objetivo:{" "}
+          {OBJETIVOS[user.objetivo as keyof typeof OBJETIVOS]?.label ??
+            "Sin Objetivos"}
+        </span>
         <span className="text-xs text-gray-500">
           Actividad: {NIVELES_ACTIVIDAD[nivelActividad].label}
         </span>

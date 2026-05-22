@@ -5,6 +5,17 @@ import NewMeasurement from "../components/NewMeasurement";
 import BackupButton from "../components/BackupButton";
 import EditProfile from "./EditProfile";
 import MacrosPanel from "../components/MacrosPanel";
+import MealPlanPanel from "../components/MealPlanPanel";
+import {
+  calcularSemaforo,
+  RANGOS_IMC,
+  RANGOS_GRASA,
+  RANGOS_GRASA_VISCERAL,
+  RANGOS_MUSCULO,
+  RANGOS_AGUA,
+  RANGOS_PROTEINA,
+} from "../../shared/ranges";
+import { METRIC_INFO } from "../../shared/metricsInfo";
 
 interface Props {
   userId: number;
@@ -22,6 +33,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
     dias: number;
   } | null>(null);
   const [showEditProfile, setShowEditProfile] = useState(false);
+  const [lastRecordId, setLastRecordId] = useState<number | null>(null);
 
   async function loadData() {
     const userData = await window.electronAPI.getUser(userId);
@@ -30,10 +42,14 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
       const userRecords = await window.electronAPI.getRecords(userId);
       setRecords(userRecords);
 
+      if (userRecords.length > 0) {
+        setLastRecordId(userRecords[userRecords.length - 1].id);
+      }
+
       const reminderData = await window.electronAPI.checkReminder(userId);
       setReminder(reminderData);
 
-      if (reminderData.necesita) {
+      if (reminderData?.necesita) {
         await window.electronAPI.sendNotification(
           "⏰ BodyTrack",
           `${userData.nombre}, han pasado ${reminderData.dias} desde la ultima medición.`,
@@ -53,11 +69,6 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
     await loadData();
   }
 
-  async function handleHistory() {
-    const result = await window.electronAPI.getRecords(userId)
-    onHistory(result, `${user.nombre} ${user.apellido}`)
-  }
-
   if (loading) {
     <span className="min-h-screen bg-gray-950 flex items-center justify-center">
       <p className="text-gray-400">Cargando...</p>
@@ -71,6 +82,30 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
       </span>
     );
   }
+
+  const genero = user.genero ?? "masculino";
+
+  // Calculamos el semáforo de cada métrica
+  const semaforos = {
+    imc: calcularSemaforo(user.imc, RANGOS_IMC, "down"),
+    grasa: calcularSemaforo(
+      user.grasa_corporal_pct,
+      RANGOS_GRASA[genero],
+      "down",
+    ),
+    visceral: calcularSemaforo(
+      user.grasa_visceral,
+      RANGOS_GRASA_VISCERAL,
+      "down",
+    ),
+    musculo: calcularSemaforo(
+      user.musculo_esqueletico_pct,
+      RANGOS_MUSCULO[genero],
+      "up",
+    ),
+    agua: calcularSemaforo(user.agua_corporal_pct, RANGOS_AGUA[genero], "up"),
+    proteina: calcularSemaforo(user.proteina_pct, RANGOS_PROTEINA, "up"),
+  };
 
   return (
     <section className="min-h-screen bg-gray-950 text-white p-6">
@@ -138,16 +173,18 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
             ✏️ Editar perfil
           </button>
           <button
-            onClick={() => onHistory(records, `${user.nombre} ${user.apellido}`)}
+            onClick={() =>
+              onHistory(records, `${user.nombre} ${user.apellido}`)
+            }
             className="bg-gray-800 hover:bg-gray-700 text-white text-sm px-4 py-2 rounded-xl"
           >
-            Historial
+            📄 Historial
           </button>
           <button
             onClick={() => setShowNewMeasurement(true)}
             className="bg-violet-600 hover:bg-violet-700 text-white text-sm px-4 py-2 rounded-xl"
           >
-            + Nueva medición
+            ➕ Nueva medición
           </button>
         </article>
       </header>
@@ -159,71 +196,97 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
 
       {/* Grid de métricas */}
       <section className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-4">
-        <MetricCard label="Peso" value={user.peso_kg} unit="kg" color="amber" />
-        <MetricCard label="IMC" value={user.imc} color="amber" />
+        <MetricCard
+          label="Peso"
+          value={user.peso_kg}
+          unit="kg"
+          semaforo="amber"
+          info={METRIC_INFO.peso}
+        />
+        <MetricCard
+          label="IMC"
+          value={user.imc}
+          semaforo={semaforos.imc}
+          info={METRIC_INFO.imc}
+        />
         <MetricCard
           label="Grasa corporal"
           value={user.grasa_corporal_pct}
           unit="%"
-          color="green"
+          semaforo={semaforos.grasa}
+          info={METRIC_INFO.grasa_corporal}
         />
         <MetricCard
           label="Músculo"
           value={user.musculo_esqueletico_pct}
           unit="%"
-          color="green"
+          semaforo={semaforos.musculo}
+          info={METRIC_INFO.musculo_esqueletico}
         />
         <MetricCard
           label="Agua corporal"
           value={user.agua_corporal_pct}
           unit="%"
-          color="green"
+          semaforo={semaforos.agua}
+          info={METRIC_INFO.agua_corporal}
         />
         <MetricCard
           label="Grasa visceral"
           value={user.grasa_visceral}
-          color="green"
+          semaforo={semaforos.visceral}
+          info={METRIC_INFO.grasa_visceral}
         />
         <MetricCard
           label="Masa muscular"
           value={user.masa_muscular_kg}
           unit="kg"
-          color="green"
+          semaforo="green"
+          info={METRIC_INFO.masa_muscular}
         />
         <MetricCard
           label="TMB"
           value={user.tmb_kcal}
           unit="kcal"
-          color="green"
+          semaforo="green"
+          info={METRIC_INFO.tmb}
         />
         <MetricCard
           label="Masa ósea"
           value={user.masa_osea_kg}
           unit="kg"
-          color="green"
+          semaforo="green"
+          info={METRIC_INFO.masa_osea}
         />
         <MetricCard
           label="Proteína"
           value={user.proteina_pct}
           unit="%"
-          color="green"
+          semaforo={semaforos.proteina}
+          info={METRIC_INFO.proteina}
         />
         <MetricCard
           label="Grasa subcutánea"
           value={user.grasa_subcutanea_pct}
           unit="%"
-          color="green"
+          semaforo={semaforos.grasa}
+          info={METRIC_INFO.grasa_subcutanea}
         />
         <MetricCard
           label="Peso sin grasa"
           value={user.peso_sin_grasa_kg}
           unit="kg"
-          color="green"
+          semaforo="green"
+          info={METRIC_INFO.peso_sin_grasa}
         />
       </section>
 
       <WeightChart records={records} />
       <MacrosPanel user={user} record={user} />
+      <MealPlanPanel
+        userId={userId}
+        lastRecordId={lastRecordId}
+        onGenerate={loadData}
+      />
 
       {/* Modal nueva medición */}
       {showNewMeasurement && (
@@ -238,11 +301,10 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
         <EditProfile
           userId={userId}
           onSave={async () => {
-            setShowEditProfile(false)
-            setLoading(true)
-            await loadData()
+            setShowEditProfile(false);
+            setLoading(true);
+            await loadData();
           }}
-
           onCancel={() => setShowEditProfile(false)}
         />
       )}
