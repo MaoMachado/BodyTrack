@@ -35,7 +35,7 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
   useEffect(() => {
     window.electronAPI.onConfirmDelete(async (userId: number) => {
       try {
-        const confirma = confirm("¿Seguro que quieres eliminar este usuario")
+        const confirma = confirm("¿Seguro que quieres eliminar este usuario");
         if (!confirma) return;
 
         await window.electronAPI.deleteUser(userId);
@@ -43,14 +43,14 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
         const data = await window.electronAPI.getAllUser();
         setUsers(data);
       } catch (err) {
-        console.error("Error al eliminar usuario", err)
+        console.error("Error al eliminar usuario", err);
         await window.electronAPI.sendNotification(
           "Error",
-          "No se pudo eliminar el usuario"
-        )
+          "No se pudo eliminar el usuario",
+        );
       }
-    })
-  })
+    });
+  });
 
   //Click derecho
   async function handleContextMenu(e: React.MouseEvent, userId: number) {
@@ -68,14 +68,14 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
   return (
     <section className="min-h-screen bg-gray-950 text-white p-6">
       {/* Header */}
-      <header className="flex items-center justify-between mb-8">
+      <header className="flex items-center justify-between mb-8 border-l-2 border-sky-400 pl-2">
         <div>
-          <h1 className="text-2xl font-bold">BodyTrack</h1>
-          <p className="text-sm text-gray-400">Selecciona un perfil</p>
+          <h1 className="text-4xl font-semibold text-sky-400">BodyTrack</h1>
+          <p className="text-md text-gray-500">Selecciona un perfil</p>
         </div>
         <button
           onClick={onNewUser}
-          className="bg-violet-600 hover:bg-violet-700 text-white text-sm px-4 py-2 rounded-xl"
+          className="hover:bg-sky-600 border-b-2 border-b-sky-500 text-white text-lg px-4 py-2 rounded-sm transition-colors"
         >
           + Nuevo usuario
         </button>
@@ -102,10 +102,10 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
             key={user.id}
             onClick={() => onSelectUser(user.id)}
             onContextMenu={(e) => handleContextMenu(e, user.id)}
-            className="bg-gray-900 hover:bg-gray-800 rounded-2xl p-4 cursor-pointer border border-gray-800 hover:border-violet-700 transition-all flex items-center gap-4"
+            className="bg-gray-900 hover:bg-sky-900/30 rounded-2xl p-4 cursor-pointer border border-sky-800/50 hover:border-sky-700 transition-all flex items-center gap-4"
           >
             {/* Foto */}
-            <article className="w-14 h-14 rounded-full overflow-hidden bg-gray-700 border-2 border-gray-600 flex-shrink-0">
+            <article className="w-14 h-14 rounded-full overflow-hidden bg-sky-900/70 border-2 border-sky-600">
               {user.foto_path ? (
                 <img
                   src={`file://${user.foto_path}`}
@@ -120,7 +120,7 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
             </article>
 
             {/* Info */}
-            <article className="flex-grow min-w-0">
+            <article className="grow min-w-0">
               <div className="flex items-center justify-between mb-1">
                 <p className="font-semibold">
                   {user.nombre} {user.apellido}
@@ -172,7 +172,7 @@ export default function UserList({ onSelectUser, onNewUser }: Props) {
               )}
             </article>
 
-            <span className="text-gray-600 text-lg flex-shrink-0">›</span>
+            <span className="text-gray-600 text-lg shrink-0">›</span>
           </div>
         ))}
       </section>

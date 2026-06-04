@@ -1,9 +1,9 @@
 export const NIVELES_ACTIVIDAD = {
-  sedentario: { factor: 1.2, label: 'sedentario', descripcion: 'poco o nada de ejercicio' },
+  sedentario: { factor: 1.2, label: 'Sedentario', descripcion: 'Poco o nada de ejercicio' },
   ligero: { factor: 1.375, label: 'Ligero', descripcion: '1-3 días/semana' },
   moderado: { factor: 1.55, label: 'Moderado', descripcion: '3-5 días/semana' },
   intenso: { factor: 1.725, label: 'Intenso', descripcion: '6-7 días/semana' },
-  muy_intenso: { factor: 1.9, label: 'Muy intenso', descripcion: 'Atleta, 2 veces al día' },
+  muy_intenso: { factor: 1.9, label: 'Muy Intenso', descripcion: 'Atleta, 2 veces al día' },
 }
 
 export const OBJETIVOS = {

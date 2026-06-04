@@ -57,7 +57,7 @@ export default function MacrosPanel({ user, record }: Props) {
           {OBJETIVOS[user.objetivo as keyof typeof OBJETIVOS]?.label ??
             "Sin Objetivos"}
         </span>
-        <span className="text-xs text-gray-500">
+        <span className="text-sm text-white">
           Actividad: {NIVELES_ACTIVIDAD[nivelActividad].label}
         </span>
       </header>

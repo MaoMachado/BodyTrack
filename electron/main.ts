@@ -1,6 +1,6 @@
 import { app, BrowserWindow } from "electron";
 import path from "path";
-import dotenv from 'dotenv'
+import dotenv from "dotenv";
 import { testConnection } from "./db/connection";
 import { runMigrations } from "./db/migrate";
 import { registerUserHandlers } from "./ipc/userHandlers";
@@ -10,8 +10,6 @@ dotenv.config();
 
 const isDev = !app.isPackaged;
 
-//! Esta variable guarda la referencia a la ventana
-//! Es importante mantenerla fuera de la función para que no sea borrada por el GC
 let mainWindow: BrowserWindow | null = null;
 
 function createWindow() {
@@ -20,18 +18,18 @@ function createWindow() {
     height: 800,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
-      nodeIntegration: false, //! seguridad: React no accede a Node directamente
-      contextIsolation: true, //! seguridad: aislamiento entre contextos
+      nodeIntegration: false,
+      contextIsolation: true,
       webSecurity: false,
     },
   });
 
   if (isDev) {
     mainWindow.loadURL("http://localhost:5173");
-    mainWindow.webContents.openDevTools(); //! abre Devtools
+    mainWindow.webContents.openDevTools();
   } else {
     mainWindow.loadFile(path.join(__dirname, "../render/index.html"));
-    mainWindow.webContents.openDevTools(); //! abre Devtools
+    mainWindow.webContents.openDevTools();
   }
 }
 

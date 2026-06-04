@@ -62,7 +62,7 @@ export default function MealPlanPanel({
         <button
           onClick={handleGenerate}
           disabled={generating || !lastRecordId}
-          className="bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white text-xs px-3 py-1.5 rounded-lg"
+          className="bg-sky-700 hover:bg-sky-500 disabled:opacity-50 text-white text-xs px-3 py-1.5 rounded-lg cursor-pointer"
         >
           {generating ? "🤖 Generando..." : "✨ Generar plan"}
         </button>
@@ -100,15 +100,15 @@ export default function MealPlanPanel({
               <button
                 key={i}
                 onClick={() => setSelectedComida(i)}
-                className={`flex-shrink-0 text-xs px-3 py-2 rounded-lg transition-all
+                className={`shrink-0 text-sm px-3 py-2 rounded-lg transition-all cursor-pointer
                   ${
                     selectedComida === i
-                      ? "bg-violet-600 text-white"
-                      : "bg-gray-800 text-gray-400 hover:bg-gray-700"
+                      ? "bg-sky-600 text-white"
+                      : "bg-gray-800 text-gray-400 hover:bg-gray-700 border border-sky-600/50"
                   }`}
               >
                 {comida.nombre}
-                <span className="block text-xs opacity-70">{comida.hora}</span>
+                <span className="block text-sm opacity-70">{comida.hora}</span>
               </button>
             ))}
           </article>
@@ -124,7 +124,7 @@ export default function MealPlanPanel({
             <div className="space-y-2">
               {plan.tips_generales.map((tip, i) => (
                 <p key={i} className="text-xs text-gray-300 flex gap-2">
-                  <span className="text-violet-400 flex-shrink-0">→</span>
+                  <span className="text-violet-400 shrink-0">→</span>
                   {tip}
                 </p>
               ))}
@@ -144,15 +144,15 @@ function ComidaCard({ comida }: { comida: Comida }) {
   return (
     <article className="bg-gray-900 rounded-xl p-4">
       <section className="flex items-center justify-between mb-3">
-        <div>
-          <p className="font-semibold text-white">{comida.nombre}</p>
-          <p className="text-xs text-gray-500">{comida.hora}</p>
+        <div className="flex items-center gap-2">
+          <p className="font-semibold text-sky-300 text-xl">{comida.nombre}</p>
+          <p className="text-lg text-gray-500">{comida.hora}</p>
         </div>
-        <div className="text-right">
-          <p className="text-lg font-bold text-amber-400">
+        <div className="text-right flex items-center gap-1">
+          <p className="text-2xl font-bold text-amber-400">
             {comida.total_kcal}
           </p>
-          <p className="text-xs text-gray-500">kcal</p>
+          <p className="text-lg text-gray-500">kcal</p>
         </div>
       </section>
 
@@ -188,8 +188,8 @@ function ComidaCard({ comida }: { comida: Comida }) {
       </section>
 
       {/* Tip de la comida */}
-      <section className="bg-violet-950 border border-violet-800 rounded-lg px-3 py-2">
-        <p className="text-xs text-violet-300">
+      <section className="bg-sky-900 border border-sky-800 rounded-lg px-3 py-2">
+        <p className="text-md text-sky-200">
           <span className="font-semibold">💡 Tip: </span>
           {comida.tip}
         </p>

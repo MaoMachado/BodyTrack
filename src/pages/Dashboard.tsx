@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import MetricCard from "../components/MetricCard";
 import WeightChart from "../components/WeightChart";
 import NewMeasurement from "../components/NewMeasurement";
@@ -16,6 +16,12 @@ import {
   RANGOS_PROTEINA,
 } from "../../shared/ranges";
 import { METRIC_INFO } from "../../shared/metricsInfo";
+import {
+  calcularEdad,
+  calcularMacros,
+  NIVELES_ACTIVIDAD,
+} from "../../shared/macros";
+import EquivalenciaPanel from "../components/EquivalenciaPanel";
 
 interface Props {
   userId: number;
@@ -107,6 +113,22 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
     proteina: calcularSemaforo(user.proteina_pct, RANGOS_PROTEINA, "up"),
   };
 
+  // Calcular macros para pasar al panel
+  const macrosCalculados = user
+    ? calcularMacros({
+        peso_kg: user.peso_kg,
+        altura_cm: user.altura_cm,
+        edad: calcularEdad(user.fecha_nacimiento),
+        genero: user.genero,
+        nivel_actividad: (user.nivel_actividad ??
+          "sedentario") as keyof typeof NIVELES_ACTIVIDAD,
+        objetivo: (user.objetivo?.trim() || "mantenimiento") as
+          | "deficit"
+          | "mantenimiento"
+          | "superavit",
+      })
+    : null;
+
   return (
     <section className="min-h-screen bg-gray-950 text-white p-6">
       {/* Banner recordatorio */}
@@ -140,9 +162,9 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
             onClick={onBack}
             className="text-gray-400 hover:text-white text-2xl mr-2 cursor-pointer"
           >
-            ⬅️
+            ←
           </button>
-          <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-800 border-2 border-violet-600">
+          <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-800 border-2 border-sky-600">
             {user.foto_path ? (
               <img
                 src={`file://${user.foto_path}`}
@@ -156,11 +178,11 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
             )}
           </div>
           <div>
-            <h1 className="text-xl font-bold">
+            <h1 className="text-xl font-bold text-sky-100">
               {user.nombre} {user.apellido}
             </h1>
             <p className="text-sm text-gray-400">
-              {user.altura_cm} cm · {user.genero}
+              {user.altura_cm} CM · {user.genero}
             </p>
           </div>
         </article>
@@ -168,7 +190,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
           <BackupButton />
           <button
             onClick={() => setShowEditProfile(true)}
-            className="bg-gray-800 hover:bg-gray-700 text-white text-sm px-4 py-2 rounded-xl"
+            className="bg-gray-800 hover:bg-gray-700 text-white text-sm px-4 py-2 rounded-xl cursor-pointer"
           >
             ✏️ Editar perfil
           </button>
@@ -176,15 +198,15 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
             onClick={() =>
               onHistory(records, `${user.nombre} ${user.apellido}`)
             }
-            className="bg-gray-800 hover:bg-gray-700 text-white text-sm px-4 py-2 rounded-xl"
+            className="bg-gray-800 hover:bg-gray-700 text-white text-sm px-4 py-2 rounded-xl cursor-pointer"
           >
             📄 Historial
           </button>
           <button
             onClick={() => setShowNewMeasurement(true)}
-            className="bg-violet-600 hover:bg-violet-700 text-white text-sm px-4 py-2 rounded-xl"
+            className="bg-sky-800 hover:bg-sky-600 text-white text-sm px-4 py-2 rounded-xl cursor-pointer"
           >
-            ➕ Nueva medición
+            Nueva medición
           </button>
         </article>
       </header>
@@ -287,6 +309,14 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
         lastRecordId={lastRecordId}
         onGenerate={loadData}
       />
+
+      {macrosCalculados && (
+        <EquivalenciaPanel
+          user={user}
+          record={user}
+          macros={macrosCalculados}
+        />
+      )}
 
       {/* Modal nueva medición */}
       {showNewMeasurement && (
