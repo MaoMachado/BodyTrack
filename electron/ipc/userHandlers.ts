@@ -2,7 +2,7 @@ import { BrowserWindow, dialog, ipcMain, Menu } from "electron";
 import { exec } from "child_process";
 import { promisify } from "util";
 import pool from "../db/connection";
-import { generarPlanAlimentacion } from "../services/claudeService";
+import { generarPlanAlimentacion } from "../services/geminiService";
 import { UserForm, BodyMetricsForm } from "../../shared/types";
 import {
   calcularEdad,
@@ -366,9 +366,9 @@ export function registerUserHandlers(mainWindow: BrowserWindow) {
         // Traer datos del usuario y su ultima medición
         const userResult = await pool.query(
           `SELECT u.*, br.*
-        FROM users u
-        JOIN body_records br ON br.id = $2
-        WHERE u.id = $1`,
+          FROM users u
+          JOIN body_records br ON br.id = $2
+          WHERE u.id = $1`,
           [userId, recordId],
         );
 

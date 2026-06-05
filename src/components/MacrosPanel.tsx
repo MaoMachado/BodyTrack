@@ -63,7 +63,7 @@ export default function MacrosPanel({ user, record }: Props) {
       </header>
 
       {/* Navy Method */}
-      {objetivos[0].resultado.grasa_corporal_navy && (
+      {objetivos[0].resultado.grasa_corporal_navy != null && (
         <article className="bg-gray-900 rounded-xl px-4 py-3 mb-3 flex items-center justify-between">
           <div>
             <p className="text-xs text-gray-400">

@@ -93,7 +93,8 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
 
   // Calculamos el semáforo de cada métrica
   const semaforos = {
-    imc: calcularSemaforo(user.imc, RANGOS_IMC, "down"),
+    peso: calcularSemaforo(user.peso_kg, RANGOS_IMC, "down"),
+    imc: calcularSemaforo(user.imc, RANGOS_IMC, "up"),
     grasa: calcularSemaforo(
       user.grasa_corporal_pct,
       RANGOS_GRASA[genero],
@@ -148,7 +149,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
           </div>
           <button
             onClick={() => setShowNewMeasurement(true)}
-            className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3 py-2 rounded-lg flex-shrink-0"
+            className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3 py-2 rounded-lg shrink-0"
           >
             Medir ahora
           </button>
@@ -222,7 +223,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
           label="Peso"
           value={user.peso_kg}
           unit="kg"
-          semaforo="amber"
+          semaforo={semaforos.peso}
           info={METRIC_INFO.peso}
         />
         <MetricCard
@@ -267,7 +268,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
         />
         <MetricCard
           label="TMB"
-          value={user.tmb_kcal}
+          value={macrosCalculados?.tmb ?? user.tmb_kcal}
           unit="kcal"
           semaforo="green"
           info={METRIC_INFO.tmb}
@@ -302,7 +303,7 @@ export default function Dashboard({ userId, onBack, onHistory }: Props) {
         />
       </section>
 
-      <WeightChart records={records} />
+      {/* <WeightChart records={records} /> */}
       <MacrosPanel user={user} record={user} />
       <MealPlanPanel
         userId={userId}

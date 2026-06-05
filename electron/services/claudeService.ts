@@ -248,7 +248,7 @@ export async function generarPlanAlimentacion(
             grasa: 0,
           },
           {
-            nombre: "Brócoli cocido",
+            nombre: "Brocoli cocido",
             gramos: 120,
             medida_casera: "1 pocillo grande",
             calorias: 40,

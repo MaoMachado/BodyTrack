@@ -8,7 +8,13 @@ import {
 interface Props {
   user: any;
   record: any;
-  macros: { tdee: number; calorias: number };
+  macros: {
+    tdee: number;
+    calorias: number;
+    proteina?: number;
+    carbs?: number;
+    grasa?: number;
+  };
 }
 
 export default function EquivalenciaPanel({ user, record, macros }: Props) {
@@ -72,10 +78,10 @@ export default function EquivalenciaPanel({ user, record, macros }: Props) {
             {[
               { label: "Por Semana", value: proyeccion.semana, icon: "📅" },
               { label: "Por Mes", value: proyeccion.mes, icon: "🗓️" },
-              { lbel: "En 3 Meses", value: proyeccion.meses3, icon: "🎯" },
+              { label: "En 3 Meses", value: proyeccion.meses3, icon: "🎯" },
             ].map(({ label, value, icon }) => (
               <div
-                key={value}
+                key={label}
                 className="bg-gray-800 rounded-xl p-3 text-center"
               >
                 <p className="text-lg mb-1">{icon}</p>
@@ -86,6 +92,7 @@ export default function EquivalenciaPanel({ user, record, macros }: Props) {
                 >
                   {value}
                 </p>
+                <p className="text-sm text-gray-400">{label}</p>
               </div>
             ))}
           </section>
@@ -173,19 +180,26 @@ export default function EquivalenciaPanel({ user, record, macros }: Props) {
               {[
                 {
                   label: "Proteína",
-                  kcal: Math.round(
-                    record.proteina_pct * record.peso_kg * 0.022 * 4,
-                  ),
+                  kcal:
+                    macros.proteina != null
+                      ? macros.proteina * 4
+                      : Math.round(macros.calorias * 0.30),
                   color: "bg-blue-500",
                 },
                 {
                   label: "Carbohidratos",
-                  kcal: Math.round(macros.calorias * 0.45),
+                  kcal:
+                    macros.carbs != null
+                      ? macros.carbs * 4
+                      : Math.round(macros.calorias * 0.45),
                   color: "bg-amber-500",
                 },
                 {
                   label: "Grasa",
-                  kcal: Math.round(macros.calorias * 0.25),
+                  kcal:
+                    macros.grasa != null
+                      ? macros.grasa * 9
+                      : Math.round(macros.calorias * 0.25),
                   color: "bg-red-500",
                 },
               ].map(({ label, kcal, color }) => {
